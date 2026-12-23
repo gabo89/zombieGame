@@ -1,0 +1,121 @@
+html,
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: black;
+}
+video {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: fill;
+}
+#stats {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 20;
+
+    color: white;
+    background: rgba(0, 0, 0, 0.6);
+
+    padding: 8px 12px;
+
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+
+    pointer-events: none;
+}
+#intro {
+    position: fixed;
+    inset: 0;
+    background: black;
+    z-index: 40;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#introContent {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    box-sizing: border-box;
+}
+
+#introImage {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    object-fit: contain;
+}
+#introDescription {
+    width: 100%;
+    text-align: center;
+    color: white;
+    font-size: 16px;
+    padding: 5px 15px;
+    box-sizing: border-box;
+}
+#progressContainer {
+    width: 100%;
+    height: 6px;
+    background: #444;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progressBar {
+    width: 20%;
+    height: 100%;
+    background: white;
+    transition: width 0.3s ease;
+}
+
+#introControls {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: white;
+    font-family: Arial, sans-serif;
+    position: relative;
+}
+
+#intro button {
+    padding: 12px 24px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+#startButton {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 16px;
+    white-space: nowrap;
+}
+
+#loading {
+    position: fixed;
+    inset: 0;
+    background: black;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    font-size: 32px;
+    z-index: 50;
+}
