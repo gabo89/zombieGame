@@ -259,10 +259,10 @@
         }));
     };
     pc.oniceconnectionstatechange = () => {
-        //console.log("Receiver ICE:", pc.iceConnectionState);
+        console.log("Receiver ICE:", pc.iceConnectionState);
     };
     pc.onconnectionstatechange = () => {
-        //console.log("Receiver connection:", pc.connectionState);
+        console.log("Receiver connection:", pc.connectionState);
     };
     pc.onsignalingstatechange = () => {
         //console.log("signaling connection:", pc.signalingState);
@@ -330,7 +330,13 @@
             }));
         }
     };
-
+    socket.onclose = (event) => {
+        console.log("Receiver closed:", {
+            code: event.code,
+            reason: event.reason,
+            wasClean: event.wasClean
+        });
+    };
     video.addEventListener("pointerup", (e) => {
         e.preventDefault();
         const movementX = e.movementX * sensitivity;
