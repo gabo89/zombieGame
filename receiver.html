@@ -156,17 +156,17 @@
 
     });
     const statsElement = document.getElementById("stats");
-    let currentGameId = sessionStorage.getItem("gameId") || "-";
-    let targetIndex = sessionStorage.getItem("targetIndex") || "-";
+    let currentGameId = localStorage.getItem("gameId") || "-";
+    let targetIndex = localStorage.getItem("targetIndex") || "-";
 
     // =====================================================
     // WEBSOCKET
     // =====================================================
-    let requestId = sessionStorage.getItem("requestId");
+    let requestId = localStorage.getItem("requestId");
 
     if (!requestId ) {
         requestId  = crypto.randomUUID();
-        sessionStorage.setItem("requestId", requestId );
+        localStorage.setItem("requestId", requestId );
     }
     //const socket = new WebSocket(`ws://localhost:8088/ws`);
     const socket = new WebSocket("wss://www.gabrielexamples.app/ws");
@@ -291,9 +291,9 @@
             return;
         }
         if (data.type === "sessionCreated") {
-            sessionStorage.setItem("sessionId", data.sessionId);
-            sessionStorage.setItem("gameId", data.gameId);
-            sessionStorage.setItem("targetIndex", data.targetIndex);
+            localStorage.setItem("sessionId", data.sessionId);
+            localStorage.setItem("gameId", data.gameId);
+            localStorage.setItem("targetIndex", data.targetIndex);
 
             currentGameId = data.gameId;
             targetIndex =  data.targetIndex
@@ -301,9 +301,9 @@
         }
         if (data.type === "forceRecreate") {
             console.log("Session no longer exists. Creating a new session.");
-            sessionStorage.removeItem("sessionId");
-            sessionStorage.removeItem("gameId");
-            sessionStorage.removeItem("targetIndex");
+            localStorage.removeItem("sessionId");
+            localStorage.removeItem("gameId");
+            localStorage.removeItem("targetIndex");
 
             window.location.reload();
         }
@@ -314,8 +314,8 @@
     };
 
     socket.onopen = () => {
-        const sessionId = sessionStorage.getItem("sessionId");
-        const gameId = sessionStorage.getItem("gameId");
+        const sessionId = localStorage.getItem("sessionId");
+        const gameId = localStorage.getItem("gameId");
         if (sessionId && gameId) {
             hasStarted = true;
             intro.style.display = "none";
