@@ -60,6 +60,7 @@
     window.addEventListener("resize", sendResize);
     let hasReceivedFrame = false
     let hasStarted = false;
+    let createSessionTimeout = null;
     const sensitivity = 0.002;
     const eventDeltaSense = 0.04;
     const video = document.getElementById("video");
@@ -75,7 +76,7 @@
 
     const prevButton = document.getElementById("prevButton");
     const nextButton = document.getElementById("nextButton");
-
+    const CREATE_SESSION_TIMEOUT = 10000;
     const images = [
         "receiver_images/ppt1.png",
         "receiver_images/ppt2.png",
@@ -138,22 +139,27 @@
     updateIntro();
 
     startButton.addEventListener("click", async () => {
-        if (socket.readyState !== WebSocket.OPEN) {
-            return;
-        }
-
         if (hasStarted) return;
         hasStarted = true;
         intro.style.display = "none";
         loading.style.display = "flex";
         loading.textContent = "Loading...";
-
+        if (socket.readyState !== WebSocket.OPEN) {
+            loading.textContent = "Service unavailable. Please try again later.";
+            hasStarted = false;
+            return;
+        }
         socket.send(JSON.stringify({
             type: "createSession",
             role: "receiver",
             requestId
         }));
+        clearTimeout(createSessionTimeout);
 
+        createSessionTimeout = setTimeout(() => {
+            createSessionTimeout = null;
+            loading.textContent = "Service unavailable. Please try again later.";
+        }, CREATE_SESSION_TIMEOUT);
     });
     const statsElement = document.getElementById("stats");
     let currentGameId = localStorage.getItem("gameId") || "-";
@@ -291,10 +297,13 @@
             return;
         }
         if (data.type === "sessionCreated") {
+            clearTimeout(createSessionTimeout);
+            createSessionTimeout = null;
+
             localStorage.setItem("sessionId", data.sessionId);
             localStorage.setItem("gameId", data.gameId);
             localStorage.setItem("targetIndex", data.targetIndex);
-
+            localStorage.setItem("reconnectToken", data.reconnectToken);
             currentGameId = data.gameId;
             targetIndex =  data.targetIndex
             return;
@@ -304,8 +313,9 @@
             localStorage.removeItem("sessionId");
             localStorage.removeItem("gameId");
             localStorage.removeItem("targetIndex");
-
+            localStorage.removeItem("reconnectToken");
             window.location.reload();
+            return;
         }
         if (data.type === "sessionReconnected") {
             currentGameId = data.gameId;
@@ -316,7 +326,8 @@
     socket.onopen = () => {
         const sessionId = localStorage.getItem("sessionId");
         const gameId = localStorage.getItem("gameId");
-        if (sessionId && gameId) {
+        const reconnectToken = localStorage.getItem("reconnectToken");
+        if (sessionId && gameId && reconnectToken) {
             hasStarted = true;
             intro.style.display = "none";
             loading.style.display = "flex";
@@ -326,16 +337,25 @@
                 type: "reconnectSession",
                 role: "receiver",
                 sessionId,
-                gameId
+                gameId,
+                reconnectToken
             }));
         }
     };
-    socket.onclose = (event) => {
-        console.log("Receiver closed:", {
-            code: event.code,
-            reason: event.reason,
-            wasClean: event.wasClean
-        });
+    socket.onclose = () => {
+        clearTimeout(createSessionTimeout);
+        createSessionTimeout = null;
+
+        if (hasStarted && !hasReceivedFrame) {
+            loading.style.display = "flex";
+            loading.textContent = "Connection Lost...Refresh to reconnect.";
+        }
+    };
+    socket.onerror = () => {
+        if (hasStarted && !hasReceivedFrame) {
+            loading.style.display = "flex";
+            loading.textContent = "Service unavailable. Connection error.";
+        }
     };
     video.addEventListener("pointerup", (e) => {
         e.preventDefault();
